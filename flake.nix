@@ -3,7 +3,10 @@
 
   inputs = {
     nixpkgs.url = "nixpkgs/nixpkgs-unstable";
-    flake-parts.url = "github:hercules-ci/flake-parts";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -21,7 +24,7 @@
         "x86_64-linux"
       ];
       perSystem =
-        { pkgs, ... }:
+        { config, pkgs, ... }:
         let
           zig = pkgs.zig_0_17;
         in
@@ -61,15 +64,11 @@
 
           devShells.default = pkgs.mkShell {
             strictDeps = true;
+            inputsFrom = [ config.packages.default ];
             packages = [
               pkgs.clang-tools
               pkgs.nixd
-              pkgs.pkg-config
               pkgs.zls
-              zig
-            ];
-            buildInputs = with pkgs; [
-              systemdLibs
             ];
           };
 
